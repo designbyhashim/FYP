@@ -1,0 +1,21 @@
+# GraduPredict theme. The design plan is in design/DESIGN.md.
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#1D4ED8"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5FD"
+textColor = "#0F172A"
+borderColor = "#B6C2D6"
+showWidgetBorder = true
+baseRadius = "12px"
+font = "'Work Sans':https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&display=swap, sans-serif"
+headingFont = "Outfit:https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&display=swap, sans-serif"
+headingFontWeights = 700
+chartCategoricalColors = ["#1D4ED8", "#EA6A0A", "#0B6B5D", "#B3261E"]
+
+[theme.sidebar]
+backgroundColor = "#E6EEFF"
+secondaryBackgroundColor = "#FFFFFF"
