@@ -66,6 +66,7 @@ LOGO = _background(
 
 CSS = """
 <style>
+[data-testid="stForm"] [data-testid="InputInstructions"]{display:none}
 .gp{--ink:#0F172A;--soft:#475569;--blue:#1D4ED8;--deep:#1738A0;--sky:#E6EEFF;--peach:#FFE8D3;--orange:#F97316;--line:#CBD5E1;--Low:#0B6B5D;--Medium:#A34A05;--High:#B3261E;color:var(--ink);line-height:1.5}
 .gp *{box-sizing:border-box;min-width:0}
 .gp h1,.gp h2,.gp p,.gp ol{margin:0;padding:0;color:inherit}
@@ -92,12 +93,13 @@ CSS = """
 .gp-dot{position:absolute;width:15px;height:15px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;border:2px solid var(--blue)}
 .gp-dot.hot{background:var(--orange)}
 .gp-num{position:absolute;font-size:clamp(3.2rem,8vw,5.6rem);line-height:1;font-weight:700;letter-spacing:-.05em;white-space:nowrap}
-.gp-small .gp-num{font-size:3.2rem}
+.gp-small .gp-num{font-size:2.5rem}
 .gp-tile{border-radius:24px;padding:clamp(20px,3vw,30px)}
 .gp-peach{background:var(--peach)}.gp-sky{background:var(--sky)}
 .gp-next{list-style:none;margin-top:14px!important}
-.gp-next li{display:grid;grid-template-columns:8.6rem minmax(0,1fr);gap:14px;align-items:baseline;margin:0;padding:12px 0;border-top:1.5px solid #0F172A26}
-.gp-gain{font-size:2rem;line-height:1;font-weight:700;letter-spacing:-.03em}
+.gp-next li{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:0;padding:12px 0;border-top:1.5px solid #0F172A26}
+.gp-next li>span:last-child{flex:1 1 10rem}
+.gp-gain{flex:none;width:8.6rem;font-size:2rem;line-height:1;font-weight:700;letter-spacing:-.03em}
 .gp-gain small{font:500 .875rem "Work Sans",sans-serif;letter-spacing:0}
 .gp-bar{display:flex;gap:3px}
 .gp-bar i{height:8px;background:var(--line)}
@@ -185,7 +187,7 @@ def climb(probability, risk, before=None, small=False, animate=False):
         label += f", previously {percent(before)}"
     classes = "gp-climb" + (" gp-small" if small else "") + (" gp-play" if animate else "")
     html(
-        f'<div class="{classes}" role="img" aria-label="{label}">{_flag()}{_band_labels(['High', 'Medium', 'Low risk'] if small else None)}'
+        f'<div class="{classes}" role="img" aria-label="{label}">{_flag()}{'' if small else _band_labels()}'
         f'<span class="gp-chip" style="color:var(--{risk})">{risk} risk</span>{was}'
         f'<span class="gp-pin" style="left:{x}%;top:{y}%"></span>'
         f'<span style="position:absolute;left:{x}%;top:{y}%;transform:translate({shift})">'

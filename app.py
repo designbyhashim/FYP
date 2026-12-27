@@ -101,7 +101,7 @@ def password_reset_form():
             return
 
         st.info(f"We sent a six-digit code to {reset_email}. It expires in 10 minutes.")
-        with st.form("verify_reset_form", border=False):
+        with st.form("verify_reset_form", border=False, enter_to_submit=False):
             code = st.text_input("Six-digit code", max_chars=6)
             new = st.text_input("New password", type="password", help="At least 8 characters")
             confirm = st.text_input("Confirm new password", type="password")
@@ -121,23 +121,16 @@ def password_reset_form():
 
 
 def registration_form():
-    # Outside the form, so the teacher code box appears as soon as it is needed
     role = st.segmented_control(
         "I am a", ["student", "teacher"], default="student",
         format_func=str.title, key="register_role"
     ) or "student"
 
-    with st.form("registration_form", border=False):
+    with st.form("registration_form", border=False, enter_to_submit=False):
         name = st.text_input("Full name")
         email = st.text_input("Email address")
         password = st.text_input("Password", type="password", help="At least 8 characters")
         confirm = st.text_input("Confirm password", type="password")
-        code = ""
-        if role == "teacher":
-            code = st.text_input(
-                "Teacher access code", type="password",
-                help="Your administrator gives you this code."
-            )
         submitted = st.form_submit_button("Create account", type="primary", width="stretch")
 
     if submitted:
@@ -149,7 +142,7 @@ def registration_form():
             st.error("The two passwords don't match.")
         else:
             success, message = register_user(
-                name.strip(), email.strip().lower(), password, role, teacher_code=code
+                name.strip(), email.strip().lower(), password, role
             )
             if success:
                 st.success("Account created. You can now log in.")
@@ -269,7 +262,7 @@ def prediction_form(user):
             "Look for the red text below. Your other answers are kept."
         )
     values = {}
-    with st.form(f"step_{step}", border=False):
+    with st.form(f"step_{step}", border=False, enter_to_submit=False):
         for start in range(0, len(fields), 2):
             for column, field in zip(st.columns(2, gap="medium"), fields[start:start + 2]):
                 with column:
@@ -320,10 +313,10 @@ def prediction_form(user):
 def what_if(student, result):
     """Let people try changes. Nothing here is saved."""
     ui.section("Try a change", "Move anything below and watch the estimate. This is only a test, so nothing is saved.")
-    controls, outcome = st.columns(2, gap="large")
+    controls, outcome = st.columns([1.25, 1], gap="medium")
     trial = dict(student)
     with controls:
-        a, b = st.columns(2, gap="medium")
+        a, b = st.columns(2, gap="small")
         trial["Backlogs"] = a.slider("Backlogs", 0, max(10, student["Backlogs"]), student["Backlogs"])
         trial["Internships"] = b.slider("Internships", 0, max(6, student["Internships"]), student["Internships"])
         trial["Completed_Projects"] = a.slider(
@@ -334,7 +327,7 @@ def what_if(student, result):
         )
         trial["Communication_Skills"] = a.slider("Communication", 1, 5, student["Communication_Skills"])
         trial["Technical_Skills"] = b.slider("Technical skills", 1, 5, student["Technical_Skills"])
-        trained = st.toggle("Employability training taken", student["Employability_Training"] == "Yes")
+        trained = st.toggle("Training taken", student["Employability_Training"] == "Yes")
         trial["Employability_Training"] = "Yes" if trained else "No"
     with outcome:
         new, old = predict_student(trial), result["logistic_probability"]
@@ -727,7 +720,10 @@ def main():
 
     user = st.session_state.get("user")
     if user is None:
-        st.navigation([st.Page(sign_in_page, title="GraduPredict", default=True)], position="hidden").run()
+        # Every address is registered, so refreshing an inner page while logged
+        # out shows the log in form and not a "Page not found" message
+        st.navigation(list(PAGES.values()), position="hidden")
+        sign_in_page()
         return
 
     menu = [PAGES[name] for name in MENUS[user["role"]]]

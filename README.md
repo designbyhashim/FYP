@@ -37,8 +37,8 @@ Graduate Placement Prediction and Analytics Platform built with Streamlit.
    ```
 
 5. Optional: copy `.env.example` to `.env` and configure the values.
-   The application reads environment variables for password reset email
-   and teacher registration authorization. Do not publish real credentials.
+   The application reads environment variables for password reset email.
+   Do not publish real credentials.
 
 6. Start the application:
 

@@ -1,13 +1,7 @@
 
-import os
 import re
-import hmac
 import time
 import bcrypt
-
-from dotenv import load_dotenv
-
-load_dotenv()
 
 from database import get_connection
 
@@ -47,18 +41,10 @@ def create_login_attempts_table():
 
 
 # --------------------------------------------------
-# TEACHER REGISTRATION ACCESS CODE
-# --------------------------------------------------
-
-def get_teacher_registration_code():
-    return os.getenv("GRADUPREDICT_TEACHER_CODE", "")
-
-
-# --------------------------------------------------
 # USER REGISTRATION
 # --------------------------------------------------
 
-def register_user(full_name, email, password, role, teacher_code=None):
+def register_user(full_name, email, password, role):
 
     if role not in ("student", "teacher"):
         return False, "Invalid account role."
@@ -73,23 +59,6 @@ def register_user(full_name, email, password, role, teacher_code=None):
 
     if len(password) < 8:
         return False, "Password must contain at least 8 characters."
-
-    # Teacher registration security
-    if role == "teacher":
-
-        expected_code = get_teacher_registration_code()
-
-        if not expected_code:
-            return False, (
-                "Teacher registration is currently disabled. "
-                "Contact the administrator."
-            )
-
-        if not hmac.compare_digest(
-            teacher_code or "",
-            expected_code
-        ):
-            return False, "Invalid teacher registration code."
 
     password_hash = bcrypt.hashpw(
         password.encode("utf-8"),
